@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLC Playground · The Purposeful Performer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --dark: #000F22;
+    --dark-2: #0A1A2C;
+    --dark-3: #1E2A3C;
+    --gold: #FFD81D;
+    --gold-soft: rgba(255, 216, 29, 0.12);
+    --floral: #F4F0EA;
+    --white: #FFFFFF;
+    --muted: #AAB3BD;
+    --green: #22C55E;
+    --red: #EF4444;
+    --orange: #F59E0B;
+    --purple: #A855F7;
+    --blue: #3B82F6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+    background: var(--dark); color: var(--floral);
+    line-height: 1.6; font-size: 15px;
+  }
+
+  .hero {
+    padding: 44px 32px 36px; text-align: center;
+    background: linear-gradient(135deg, var(--dark) 0%, #0D1F35 55%, var(--dark) 100%);
+    border-bottom: 1px solid var(--dark-3);
+  }
+  .hero h1 {
+    font-size: clamp(28px, 4vw, 44px); font-weight: 800;
+    color: var(--white); letter-spacing: -0.02em; line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .hero h1 .accent { color: var(--gold); }
+  .hero .eyebrow {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 14px;
+  }
+  .hero .subhead {
+    font-size: clamp(14px, 1.6vw, 17px); color: var(--muted);
+    max-width: 820px; margin: 0 auto;
+  }
+
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(0,15,34,0.96); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--dark-3);
+    padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto;
+    scrollbar-width: thin; scrollbar-color: var(--dark-3) transparent;
+  }
+  .nav::-webkit-scrollbar { height: 6px; }
+  .nav::-webkit-scrollbar-thumb { background: var(--dark-3); border-radius: 3px; }
+  .nav button {
+    flex-shrink: 0; padding: 9px 14px; font-family: inherit; font-weight: 700;
+    font-size: 12.5px; color: var(--muted); background: transparent;
+    border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s ease;
+  }
+  .nav button:hover { color: var(--white); background: var(--dark-2); }
+  .nav button.active {
+    color: var(--dark); background: var(--gold); border-color: var(--gold);
+  }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 40px; }
+
+  section.panel { display: none; animation: fadeIn 0.25s ease; }
+  section.panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .panel-header { margin-bottom: 22px; }
+  .panel-header h2 {
+    font-size: clamp(22px, 3vw, 32px); font-weight: 800; color: var(--white);
+    letter-spacing: -0.015em; line-height: 1.2; margin-bottom: 8px;
+  }
+  .panel-header h2 .accent { color: var(--gold); }
+  .panel-header p { color: var(--muted); font-size: 14.5px; max-width: 820px; }
+
+  .grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; }
+  .grid.wide-inputs { grid-template-columns: 420px 1fr; }
+  .grid.single { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 12px; padding: 22px;
+  }
+  .card h3 {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 14px;
+  }
+  .card h4 {
+    font-size: 10.5px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin: 16px 0 10px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--floral); margin-bottom: 6px; font-weight: 600;
+  }
+  .field label .val {
+    color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none; height: 6px;
+    background: var(--dark-3); border-radius: 3px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--gold); border-radius: 50%; cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(255,216,29,0.2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; background: var(--gold);
+    border-radius: 50%; cursor: pointer; border: none;
+  }
+  input[type="number"], input[type="text"], select {
+    width: 100%; padding: 8px 10px; background: var(--dark);
+    border: 1px solid var(--dark-3); border-radius: 6px;
+    color: var(--white); font-family: inherit; font-size: 13px;
+  }
+
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .toggle-row button {
+    flex: 1; min-width: 80px; padding: 8px 10px; background: var(--dark-3);
+    color: var(--floral); border: 1px solid var(--dark-3); border-radius: 6px;
+    font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toggle-row button:hover { border-color: var(--gold); color: var(--white); }
+  .toggle-row button.on {
+    background: var(--gold); color: var(--dark); border-color: var(--gold);
+  }
+
+  .chart-wrap {
+    position: relative; min-height: 320px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 12px; padding: 18px;
+  }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-top: 18px;
+  }
+  .metric {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 10px; padding: 14px;
+  }
+  .metric .label {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin-bottom: 6px;
+  }
+  .metric .value {
+    font-size: 22px; font-weight: 800; color: var(--white);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric.hero-metric .value { color: var(--gold); font-size: 28px; }
+  .metric.positive .value { color: var(--green); }
+  .metric.negative .value { color: var(--red); }
+  .metric.warning .value { color: var(--orange); }
+
+  .callout {
+    margin-top: 18px; padding: 16px 18px; border-radius: 10px;
+    background: var(--gold-soft); border-left: 3px solid var(--gold);
+    color: var(--floral); font-size: 14px; line-height: 1.6;
+  }
+  .callout.green { background: rgba(34,197,94,0.08); border-left-color: var(--green); }
+  .callout.red { background: rgba(239,68,68,0.08); border-left-color: var(--red); }
+  .callout.orange { background: rgba(245,158,11,0.08); border-left-color: var(--orange); }
+  .callout strong { color: var(--white); }
+
+  .mkt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mkt-table th, .mkt-table td {
+    padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--dark-3);
+  }
+  .mkt-table th {
+    font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; background: var(--dark-3);
+  }
+  .mkt-table td { color: var(--floral); }
+  .mkt-table td strong { color: var(--white); }
+  .mkt-table tbody tr:hover { background: rgba(255,216,29,0.03); }
+  .signal-pill {
+    display: inline-block; padding: 3px 9px; border-radius: 10px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .signal-pill.green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .signal-pill.orange { background: rgba(245,158,11,0.15); color: var(--orange); }
+  .signal-pill.blue { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .signal-pill.gold { background: rgba(255,216,29,0.18); color: var(--gold); }
+
+  /* Twin */
+  .twin-wrap {
+    display: grid; grid-template-columns: 320px 1fr; gap: 24px;
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 14px; padding: 24px;
+  }
+  .twin-intro { padding: 10px 0; }
+  .twin-avatar {
+    width: 120px; height: 120px; border-radius: 50%; overflow: hidden;
+    border: 2px solid var(--gold); margin-bottom: 16px;
+  }
+  .twin-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .twin-intro h3 {
+    font-size: 17px; color: var(--white); font-weight: 800;
+    margin-bottom: 10px; letter-spacing: -0.01em;
+  }
+  .twin-intro p { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+  .twin-intro .scope-note {
+    background: var(--gold-soft); border-left: 3px solid var(--gold);
+    padding: 10px 12px; border-radius: 6px; margin-top: 12px;
+    font-size: 12.5px; color: var(--floral);
+  }
+  .twin-intro .scope-note strong { color: var(--gold); }
+  .chat-card {
+    background: var(--dark); border: 1px solid var(--dark-3);
+    border-radius: 10px; display: flex; flex-direction: column;
+    min-height: 500px;
+  }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 18px; max-height: 420px; }
+  .msg {
+    padding: 12px 14px; border-radius: 10px; margin-bottom: 10px;
+    font-size: 14px; line-height: 1.6;
+  }
+  .msg.twin { background: var(--dark-2); border-left: 3px solid var(--gold); color: var(--floral); }
+  .msg.twin strong { color: var(--white); }
+  .msg.user {
+    background: var(--dark-3); border-right: 3px solid var(--floral);
+    color: var(--white); margin-left: 40px; text-align: right;
+  }
+  .msg .msg-meta {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 6px;
+  }
+  .suggested {
+    padding: 14px 18px; border-top: 1px solid var(--dark-3);
+    display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2);
+  }
+  .suggested button {
+    padding: 7px 12px; background: var(--dark-3); border: 1px solid transparent;
+    color: var(--floral); border-radius: 6px; font-family: inherit;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .suggested button:hover { background: var(--gold-soft); border-color: var(--gold); color: var(--white); }
+  .claude-cta {
+    padding: 14px 18px; display: flex; align-items: center;
+    justify-content: space-between; background: linear-gradient(90deg, rgba(255,216,29,0.05) 0%, transparent 100%);
+    border-top: 1px solid var(--dark-3); gap: 14px; flex-wrap: wrap;
+  }
+  .claude-cta .txt { font-size: 12.5px; color: var(--floral); flex: 1; }
+  .claude-cta .txt strong { color: var(--white); }
+  .claude-cta a {
+    padding: 8px 14px; background: var(--gold); color: var(--dark);
+    font-weight: 800; font-size: 12px; border-radius: 6px;
+    text-decoration: none; text-transform: uppercase; letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .chat-input { display: flex; padding: 14px 18px; border-top: 1px solid var(--dark-3); gap: 10px; }
+  .chat-input input {
+    flex: 1; padding: 10px 14px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 8px;
+    color: var(--white); font-family: inherit; font-size: 13.5px; outline: none;
+  }
+  .chat-input input:focus { border-color: var(--gold); }
+  .chat-input button {
+    padding: 10px 18px; background: var(--gold); color: var(--dark);
+    font-family: inherit; font-weight: 800; font-size: 12px;
+    border: none; border-radius: 8px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* Decision tree */
+  .decision-tree { display: grid; gap: 14px; }
+  .dt-node {
+    padding: 20px; border-radius: 12px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); position: relative;
+  }
+  .dt-node.start { border-left: 4px solid var(--gold); }
+  .dt-node.path { border-left: 4px solid var(--blue); }
+  .dt-node.decision { border-left: 4px solid var(--orange); }
+  .dt-node.leaf { border-left: 4px solid var(--green); }
+  .dt-node.leaf-wait { border-left: 4px solid var(--orange); }
+  .dt-node .dt-label {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 6px;
+  }
+  .dt-node h4 {
+    font-size: 16px; color: var(--white); font-weight: 800;
+    margin-bottom: 8px; text-transform: none; letter-spacing: 0;
+  }
+  .dt-node p { font-size: 13.5px; color: var(--floral); margin-bottom: 10px; }
+  .dt-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .dt-btn {
+    padding: 10px 14px; background: var(--dark-3); border: 1px solid var(--dark-3);
+    color: var(--floral); font-family: inherit; font-weight: 700; font-size: 12.5px;
+    border-radius: 8px; cursor: pointer; transition: all 0.15s; text-align: left;
+  }
+  .dt-btn:hover { border-color: var(--gold); color: var(--white); background: var(--gold-soft); }
+
+  /* Checklist */
+  .checklist-group { margin-bottom: 24px; }
+  .checklist-group .group-title {
+    font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--dark-3);
+  }
+  .checklist-item {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    display: grid; grid-template-columns: 32px 1fr auto; gap: 14px;
+    align-items: flex-start; cursor: pointer; transition: all 0.15s;
+  }
+  .checklist-item:hover { border-color: var(--gold); }
+  .checklist-item.done { background: rgba(34,197,94,0.07); border-color: rgba(34,197,94,0.3); }
+  .checklist-item.done .ci-title { text-decoration: line-through; color: var(--muted); }
+  .checklist-item .ci-box {
+    width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--dark-3);
+    background: var(--dark); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: var(--dark); margin-top: 2px;
+  }
+  .checklist-item.done .ci-box { background: var(--green); border-color: var(--green); color: var(--white); }
+  .checklist-item .ci-title { font-weight: 700; font-size: 14.5px; color: var(--white); margin-bottom: 4px; }
+  .checklist-item .ci-detail { font-size: 13px; color: var(--floral); line-height: 1.6; }
+  .checklist-item .ci-time {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; white-space: nowrap;
+  }
+  .progress-bar {
+    width: 100%; height: 10px; background: var(--dark-3); border-radius: 5px;
+    overflow: hidden; margin: 16px 0;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), #FFE25A);
+    border-radius: 5px; transition: width 0.3s ease;
+  }
+  .progress-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); margin-bottom: 6px;
+  }
+  .progress-label strong { color: var(--gold); font-size: 14px; }
+
+  /* Entity comparison */
+  .entity-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .entity-card {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 12px; padding: 18px; transition: all 0.15s;
+  }
+  .entity-card.recommended {
+    border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold);
+    background: linear-gradient(160deg, var(--dark-2), rgba(255,216,29,0.04));
+  }
+  .entity-card .ec-badge {
+    display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    font-weight: 800; padding: 4px 8px; border-radius: 5px; margin-bottom: 10px;
+    background: var(--gold); color: var(--dark);
+  }
+  .entity-card .ec-name {
+    font-size: 17px; font-weight: 800; color: var(--white); margin-bottom: 6px;
+  }
+  .entity-card .ec-tagline { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .entity-card .ec-row {
+    display: grid; grid-template-columns: 90px 1fr; gap: 10px;
+    padding: 8px 0; border-top: 1px solid var(--dark-3); font-size: 12.5px;
+  }
+  .entity-card .ec-row .k {
+    color: var(--gold); font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; font-size: 10.5px;
+  }
+  .entity-card .ec-row .v { color: var(--floral); }
+
+  /* Roadmap */
+  .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 8px; }
+  .road-step {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 12px; padding: 18px; cursor: pointer; transition: all 0.15s;
+    position: relative;
+  }
+  .road-step:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .road-step.open { border-color: var(--gold); }
+  .road-step .rs-num {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--gold);
+    color: var(--dark); font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+  }
+  .road-step .rs-week {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 4px;
+  }
+  .road-step .rs-title { font-size: 15px; font-weight: 800; color: var(--white); margin-bottom: 8px; line-height: 1.3; }
+  .road-step .rs-detail { font-size: 12.5px; color: var(--floral); line-height: 1.6; display: none; }
+  .road-step.open .rs-detail { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--dark-3); }
+
+  /* Deductions */
+  .deduction-row {
+    display: grid; grid-template-columns: 32px 1fr auto; gap: 14px;
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    align-items: center; cursor: pointer; transition: all 0.15s;
+  }
+  .deduction-row:hover { border-color: var(--gold); }
+  .deduction-row.on { background: rgba(255,216,29,0.06); border-color: var(--gold); }
+  .deduction-row .dr-box {
+    width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--dark-3);
+    background: var(--dark); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: var(--dark);
+  }
+  .deduction-row.on .dr-box { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+  .deduction-row .dr-name { font-weight: 700; font-size: 14px; color: var(--white); margin-bottom: 2px; }
+  .deduction-row .dr-note { font-size: 12px; color: var(--muted); }
+  .deduction-row .dr-amount { font-size: 16px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+  footer {
+    margin-top: 40px; padding: 24px; text-align: center;
+    background: var(--dark-2); border-top: 1px solid var(--dark-3);
+    font-size: 11px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer strong { color: var(--gold); }
+
+  .disclaimer {
+    margin-top: 24px; padding: 16px 20px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 10px;
+    font-size: 12px; color: var(--muted); line-height: 1.7;
+  }
+  .disclaimer strong { color: var(--floral); }
+
+  @media (max-width: 900px) {
+    .grid, .grid.wide-inputs { grid-template-columns: 1fr; gap: 16px; }
+    .twin-wrap { grid-template-columns: 1fr; }
+    .twin-avatar { width: 80px; height: 80px; }
+  }
+  @media (max-width: 700px) {
+    .mkt-table { font-size: 11.5px; }
+    .mkt-table th, .mkt-table td { padding: 8px 6px; }
+    .checklist-item, .deduction-row { grid-template-columns: 28px 1fr; }
+    .checklist-item .ci-time { grid-column: 2; margin-top: 4px; }
+    .deduction-row .dr-amount { grid-column: 2; margin-top: 4px; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding: 28px 18px 22px; }
+    main { padding: 20px 14px 32px; }
+    .card { padding: 16px; }
+    .chart-wrap { padding: 12px; min-height: 280px; }
+  }
+  @media (max-width: 400px) {
+    .metric .value { font-size: 18px; }
+    .metric.hero-metric .value { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Learning Path 5 · Lesson 8 Companion</div>
+  <h1>The <span class="accent">LLC</span> Playground</h1>
+  <p class="subhead">Eight tools to take you from "I've been meaning to do this" to "I'm open for business." File, fund, and structure your LLC in a single weekend.</p>
+</div>
+
+<nav class="nav" id="nav">
+  <button class="active" data-target="s-tree">🏗️ Do I Need an LLC?</button>
+  <button data-target="s-check">📋 Weekend Checklist</button>
+  <button data-target="s-entity">🏛️ Entity Comparison</button>
+  <button data-target="s-state">🗺️ State Filing Guide</button>
+  <button data-target="s-tax">💰 Tax Savings</button>
+  <button data-target="s-ded">📝 Deduction Finder</button>
+  <button data-target="s-road">🔄 First 90 Days</button>
+  <button data-target="s-twin">🎙 Ask the AI Twin</button>
+</nav>
+
+<main>
+
+<!-- ==================== 1. DECISION TREE ==================== -->
+<section id="s-tree" class="panel active">
+  <div class="panel-header">
+    <h2>Do I Need an LLC? <span class="accent">A decision tree, not a guess.</span></h2>
+    <p>Five questions. Answer honestly. The tree routes you to one of three answers: form one this weekend, build the income asset first, or wait and revisit later. No ambiguity.</p>
+  </div>
+  <div class="card">
+    <div class="decision-tree" id="dt-container"></div>
+    <div style="margin-top:16px;text-align:center;">
+      <button onclick="dtPath=['start'];renderDT();sendHeight();" style="padding:8px 16px;background:var(--dark-3);color:var(--floral);border:1px solid var(--dark-3);border-radius:6px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;">↻ Restart</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. WEEKEND CHECKLIST ==================== -->
+<section id="s-check" class="panel">
+  <div class="panel-header">
+    <h2>Weekend Setup Checklist: <span class="accent">Saturday morning to Sunday night.</span></h2>
+    <p>Eleven concrete steps, grouped by when you do them. Click any item to mark it done. The progress bar tracks your completion.</p>
+  </div>
+  <div class="card">
+    <div class="progress-label">
+      <span><strong id="prog-pct">0%</strong> complete</span>
+      <span id="prog-count">0 of 11 steps done</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div id="check-container"></div>
+    <div class="callout" style="margin-top:12px;">
+      <strong>Tip:</strong> Print this list or open it on a second screen. Each step has a realistic time estimate. Total time investment: 6 to 8 hours across a weekend, plus a 30-minute CPA call in the following week.
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. ENTITY COMPARISON ==================== -->
+<section id="s-entity" class="panel">
+  <div class="panel-header">
+    <h2>Entity Comparison: <span class="accent">Four structures, one right answer for most.</span></h2>
+    <p>Single-Member LLC is the sweet spot for 90%+ of strategic sellers starting out. Here's how the alternatives compare, and when each makes sense.</p>
+  </div>
+  <div class="entity-grid" id="entity-grid"></div>
+  <div class="callout" style="margin-top:18px;">
+    <strong>The default move:</strong> Single-Member LLC, formed in your home state, taxed as a disregarded entity. Elect S-Corp status later (IRS Form 2553) when net self-employment income clears roughly $40K to $50K. This path is the right starting point for almost every strategic seller building income outside their W-2.
+  </div>
+</section>
+
+<!-- ==================== 4. STATE FILING GUIDE ==================== -->
+<section id="s-state" class="panel">
+  <div class="panel-header">
+    <h2>State Filing Guide: <span class="accent">Where you live is where you file.</span></h2>
+    <p>Filing in your home state is almost always the right call for a single-member LLC with no employees outside that state. The "Delaware or Wyoming" advice you've heard usually doesn't apply to you. Pick your state below to see filing fees, annual requirements, and notes.</p>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label>Your home state</label>
+      <select id="state-select"></select>
+    </div>
+    <div id="state-detail" style="margin-top:18px;"></div>
+  </div>
+  <div class="card" style="margin-top:18px;">
+    <h3>All States At a Glance</h3>
+    <div style="overflow-x:auto;">
+      <table class="mkt-table" id="state-table">
+        <thead>
+          <tr>
+            <th>State</th>
+            <th>Filing Fee</th>
+            <th>Annual / Biennial Fee</th>
+            <th>State Notes</th>
+          </tr>
+        </thead>
+        <tbody id="state-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="callout orange" style="margin-top:18px;">
+    <strong>The Wyoming/Delaware myth:</strong> If your only business activity is in your home state and you don't have outside investors, forming in Wyoming or Delaware almost always costs you more (you have to register as a foreign LLC in your home state anyway, doubling the fees) and gives you no real benefit. File in your home state and move on.
+  </div>
+</section>
+
+<!-- ==================== 5. TAX SAVINGS ESTIMATOR ==================== -->
+<section id="s-tax" class="panel">
+  <div class="panel-header">
+    <h2>Tax Savings Estimator: <span class="accent">What the entity could save you.</span></h2>
+    <p>Illustrative federal tax math comparing three scenarios: no LLC (all side income on Schedule C), Single-Member LLC with deductions, and LLC with S-Corp election. Adjust the sliders to match your numbers.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Your Inputs</h3>
+      <div class="field">
+        <label>W-2 income <span class="val" id="tax-w2-v">$350,000</span></label>
+        <input type="range" id="tax-w2" min="80000" max="2000000" step="5000" value="350000" />
+      </div>
+      <div class="field">
+        <label>Side / business income <span class="val" id="tax-side-v">$50,000</span></label>
+        <input type="range" id="tax-side" min="0" max="1000000" step="2500" value="50000" />
+      </div>
+      <div class="field">
+        <label>Business expenses / deductions <span class="val" id="tax-ded-v">$15,000</span></label>
+        <input type="range" id="tax-ded" min="0" max="500000" step="1000" value="15000" />
+      </div>
+      <div class="field">
+        <label>Filing status</label>
+        <select id="tax-status">
+          <option value="single">Single</option>
+          <option value="mfj" selected>Married filing jointly</option>
+          <option value="hoh">Head of household</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Reasonable S-Corp salary (if elected) <span class="val" id="tax-salary-v">$60,000</span></label>
+        <input type="range" id="tax-salary" min="20000" max="200000" step="5000" value="60000" />
+      </div>
+    </div>
+    <div>
+      <div class="metrics">
+        <div class="metric negative">
+          <div class="label">No LLC (baseline)</div>
+          <div class="value" id="tax-base">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Single-Member LLC</div>
+          <div class="value" id="tax-llc">—</div>
+        </div>
+        <div class="metric hero-metric">
+          <div class="label">LLC + S-Corp election</div>
+          <div class="value" id="tax-scorp">—</div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="margin-top:18px;"><canvas id="tax-chart"></canvas></div>
+      <div class="callout" id="tax-callout"></div>
+    </div>
+  </div>
+  <div class="callout orange" style="margin-top:18px;">
+    <strong>This is illustrative, not tax advice.</strong> Real tax math depends on your state, deductions, dependents, retirement contributions, AMT exposure, phase-outs (QBI, salt cap, others), and a dozen other variables. Run these numbers, then take them to a CPA. The point is to show the order of magnitude of what's possible, not to be your tax planner.
+  </div>
+</section>
+
+<!-- ==================== 6. DEDUCTION FINDER ==================== -->
+<section id="s-ded" class="panel">
+  <div class="panel-header">
+    <h2>Deduction Finder: <span class="accent">Check what applies, see the total.</span></h2>
+    <p>Common deductions for an LLC owner with side income. Click any row to include it in your running total. Estimates are typical ranges for a strategic seller running a coaching, content, or consulting practice on the side.</p>
+  </div>
+  <div class="grid">
+    <div>
+      <div id="ded-container"></div>
+    </div>
+    <div class="card">
+      <h3>Your Estimated Total</h3>
+      <div class="metric hero-metric" style="margin-top:8px;">
+        <div class="label">Annual deductions selected</div>
+        <div class="value" id="ded-total">$0</div>
+      </div>
+      <div class="metric" style="margin-top:10px;">
+        <div class="label">Estimated tax savings (35% bracket)</div>
+        <div class="value" id="ded-savings">$0</div>
+      </div>
+      <div class="callout" style="margin-top:16px;">
+        <strong>How to think about this:</strong> Each deduction must be ordinary, necessary, and documented for the business. Don't claim what you can't substantiate. Keep receipts, log mileage, and save digital records in a folder named for the tax year. The deduction strategy is only as strong as the documentation behind it.
+      </div>
+      <div class="callout orange" style="margin-top:12px;">
+        <strong>Talk to a CPA.</strong> Some of these deductions have limits, phase-outs, or recordkeeping requirements (especially home office, meals, vehicle, and health insurance). A 30-minute CPA call is the difference between "estimated savings" and "realized savings."
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 7. FIRST 90 DAYS ROADMAP ==================== -->
+<section id="s-road" class="panel">
+  <div class="panel-header">
+    <h2>First 90 Days Roadmap: <span class="accent">Click any milestone for detail.</span></h2>
+    <p>The weekend setup is the start, not the finish. Here's what the first three months of running an LLC actually look like for a strategic seller with side income.</p>
+  </div>
+  <div class="card">
+    <div class="roadmap" id="road-container"></div>
+  </div>
+</section>
+
+<!-- ==================== 8. ASK THE AI TWIN ==================== -->
+<section id="s-twin" class="panel">
+  <div class="panel-header">
+    <h2>Ask the AI Twin: <span class="accent">Your LLC questions, answered.</span></h2>
+    <p>Trained on Lesson 8: forming a single-member LLC while employed, the S-Corp election, common deductions, and the weekend setup workflow. Questions outside that scope get handed off to Claude with the lesson context pre-loaded.</p>
+  </div>
+  <div class="twin-wrap">
+    <div class="twin-intro">
+      <div class="twin-avatar"><img id="twin-avatar-img" alt="Brandon" /></div>
+      <h3>Brandon's AI Twin</h3>
+      <p>Trained on Lesson 8: Set Up Your LLC This Weekend — the entity formation workflow for strategic sellers building income outside their W-2.</p>
+      <p>Ask about whether to form one while employed, which state to file in, what to deduct, the S-Corp election timing, and how to pay yourself.</p>
+      <div class="scope-note">
+        <strong>Scope:</strong> This Twin is scoped to Lesson 8 only. For questions outside this topic, it will hand you off to Claude with the lesson context pre-loaded.
+      </div>
+    </div>
+    <div class="chat-card">
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg twin">
+          <div class="msg-meta">AI TWIN</div>
+          Welcome to the LLC Playground. Ask me anything about forming a single-member LLC while still employed, picking a state, choosing the right entity type, the S-Corp election, what to deduct, paying yourself, or the weekend setup workflow.
+        </div>
+      </div>
+      <div class="suggested" id="suggested">
+        <button>Can I set up an LLC while still employed?</button>
+        <button>Which state should I file in?</button>
+        <button>When does an S-Corp election make sense?</button>
+        <button>What can I deduct through my LLC?</button>
+        <button>Do I need a business bank account?</button>
+        <button>How do I pay myself from my LLC?</button>
+      </div>
+      <div class="claude-cta">
+        <div class="txt"><strong>Need a deeper answer?</strong> The Twin covers Lesson 8. For anything outside that scope, Claude picks up with the full lesson context.</div>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener">Ask Claude →</a>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="chat-input" placeholder="Ask about LLC setup..." />
+        <button id="chat-send">Send</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  <strong>Disclaimer:</strong> This playground is for educational purposes only. It is not legal, tax, investment, or accounting advice. The calculations use simplified models and illustrative assumptions that may not reflect your actual situation. Tax law changes frequently and varies by state. Consult a qualified CPA, tax professional, or attorney before forming an entity or making tax elections. Past performance and model outputs do not guarantee future results.
+</div>
+
+</main>
+
+<footer>
+  <strong>The Purposeful Performer</strong> · Learning Path 5 · Lesson 8 Companion
+</footer>
+
+<script>
+// ==================== UTILITIES ====================
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtK = n => n >= 1e6 ? '$' + (n/1e6).toFixed(1) + 'M' : n >= 1e3 ? '$' + (n/1e3).toFixed(0) + 'K' : fmt(n);
+const pct = (n, d=1) => n.toFixed(d) + '%';
+
+function sendHeight(){
+  try { window.parent.postMessage({ type:'resize', height: document.documentElement.scrollHeight }, '*'); } catch(e){}
+}
+
+Chart.defaults.color = '#AAB3BD';
+Chart.defaults.borderColor = '#1E2A3C';
+Chart.defaults.font.family = "'Open Sans', system-ui, sans-serif";
+
+// ==================== TAB SWITCHING ====================
+document.querySelectorAll('.nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('section.panel').forEach(p => p.classList.remove('active'));
+    const target = $(btn.dataset.target);
+    if (target) target.classList.add('active');
+    sendHeight();
+  });
+});
+
+// ==================== 1. DECISION TREE ====================
+const DT_NODES = {
+  start: {
+    type: 'start', label: 'START HERE',
+    title: 'Should you form an LLC right now?',
+    body: 'Five questions designed to route you to a clear answer. Be honest about your current situation, not your aspirational one.',
+    options: [{ text: 'Begin →', next: 'q1' }]
+  },
+  q1: {
+    type: 'path', label: 'CURRENT INCOME',
+    title: 'Do you currently earn any income outside your W-2?',
+    body: 'Coaching fees, freelance projects, content monetization, digital product sales, rental income, consulting work — any dollar that does not arrive via your employer\'s payroll counts.',
+    options: [
+      { text: 'Yes, any amount', next: 'q3' },
+      { text: 'No, W-2 only', next: 'q2' }
+    ]
+  },
+  q2: {
+    type: 'path', label: 'PLANNED INCOME',
+    title: 'Do you plan to in the next 12 months?',
+    body: 'A concrete plan, not a vague intention. A coaching offer you\'re about to launch, a freelance contract that\'s being negotiated, a digital product you\'re building, or an investment property you\'re evaluating.',
+    options: [
+      { text: 'Yes, concrete plan exists', next: 'q3' },
+      { text: 'No, no concrete plan', next: 'leaf-wait' }
+    ]
+  },
+  q3: {
+    type: 'path', label: 'INVESTMENT PROPERTY',
+    title: 'Do you own (or plan to own) an investment property?',
+    body: 'Holding an investment property in an LLC provides liability protection that personal ownership does not. This single factor is often the strongest reason to form the entity.',
+    options: [
+      { text: 'Yes', next: 'leaf-yes-property' },
+      { text: 'No', next: 'q4' }
+    ]
+  },
+  q4: {
+    type: 'path', label: 'COACHING / CONSULTING',
+    title: 'Do you have or plan to have coaching, consulting, or freelance clients?',
+    body: 'Direct-service work is the highest-liability side income type. Clients can sue over advice, deliverables, or outcomes. An LLC separates your personal assets from that exposure.',
+    options: [
+      { text: 'Yes', next: 'leaf-yes' },
+      { text: 'No', next: 'q5' }
+    ]
+  },
+  q5: {
+    type: 'path', label: 'DIGITAL PRODUCTS / CONTENT',
+    title: 'Do you sell digital products or earn content revenue?',
+    body: 'Newsletter subscriptions, course sales, paid memberships, sponsored content, affiliate income. These are lower-liability but still benefit from the tax treatment and credibility an LLC provides.',
+    options: [
+      { text: 'Yes', next: 'leaf-yes' },
+      { text: 'No', next: 'leaf-maybe' }
+    ]
+  },
+  'leaf-yes': {
+    type: 'leaf', label: 'STRONG YES — THIS WEEKEND',
+    title: 'Form the LLC this weekend.',
+    body: 'You have direct-service or product income that should be running through a business entity. Every week you delay is a week of revenue running through your personal accounts with no liability protection, no deduction structure, and no credibility infrastructure. Head to the Weekend Setup Checklist tab and start at Step 1. By Sunday night, you\'ll be open for business.'
+  },
+  'leaf-yes-property': {
+    type: 'leaf', label: 'STRONG YES — ASSET PROTECTION PRIORITY',
+    title: 'Form the LLC and hold the property in it.',
+    body: 'An investment property held in your personal name exposes your house, brokerage, and retirement accounts to any lawsuit arising from the property (tenant injury, premises liability, eviction disputes). Holding the property in an LLC creates a legal wall. If you already own the property personally, talk to an attorney about transferring title to the LLC (there are deed and lender considerations). If you\'re still evaluating the purchase, form the LLC first and close in the entity\'s name.'
+  },
+  'leaf-maybe': {
+    type: 'leaf-wait', label: 'BUILD THE ASSET FIRST',
+    title: 'Build the income asset, form the entity 30 days after the first dollar.',
+    body: 'If you have W-2 income only with concrete plans but no current revenue and no product yet, your bottleneck isn\'t the entity. It\'s the asset that will produce income. Spend the next 30 to 90 days building the thing that creates revenue (newsletter, coaching offer, digital product, freelance pipeline). Form the LLC within 30 days of the first paying customer. The entity will be ready when the second customer arrives.'
+  },
+  'leaf-wait': {
+    type: 'leaf-wait', label: 'WAIT AND REVISIT',
+    title: 'Not now. Bookmark this lesson.',
+    body: 'You have no current non-W-2 income, no concrete plan to generate any in the next 12 months, and no investment property in play. The annual maintenance costs of an LLC (state fees, registered agent, bookkeeping software) would be money out the door for no current benefit. Come back to this tree the moment any of those answers change.'
+  }
+};
+
+let dtPath = ['start'];
+function renderDT() {
+  const container = $('dt-container');
+  container.innerHTML = '';
+  dtPath.forEach((nodeId, i) => {
+    const node = DT_NODES[nodeId];
+    if (!node) return;
+    const div = document.createElement('div');
+    div.className = 'dt-node ' + node.type;
+    let html = `<div class="dt-label">${node.label}</div><h4>${node.title}</h4><p>${node.body}</p>`;
+    if (node.options && i === dtPath.length - 1) {
+      html += '<div class="dt-options">';
+      node.options.forEach(o => {
+        html += `<button class="dt-btn" data-next="${o.next}">${o.text}</button>`;
+      });
+      html += '</div>';
+    }
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+  container.querySelectorAll('.dt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      dtPath.push(btn.dataset.next);
+      renderDT();
+      sendHeight();
+    });
+  });
+}
+renderDT();
+
+// ==================== 2. WEEKEND CHECKLIST ====================
+const CHECKLIST = [
+  { group: 'Saturday Morning · File the LLC', items: [
+    { t: 'Pick a business name', d: 'Pair it with your personal brand or industry. Check name availability on your state\'s Secretary of State website. Reserve the name if your state allows it.', tm: '15 min' },
+    { t: 'Choose a registered agent', d: 'Your registered agent receives legal mail on behalf of the LLC. You can be your own agent in most states, or pay a service ($100–$300/yr) to keep your home address off public record.', tm: '10 min' },
+    { t: 'File articles of organization', d: 'Submit through your state\'s Secretary of State website or a managed service (ZenBusiness, LegalZoom, Northwest, Incfile). Filing fees range from $50 to $500. Approval can be instant to two weeks depending on the state.', tm: '30 min' }
+  ]},
+  { group: 'Saturday Afternoon · Federal ID', items: [
+    { t: 'Get the EIN from irs.gov', d: 'Apply for an Employer Identification Number directly at irs.gov (free, takes 10 minutes, issued immediately at end of session). Save the confirmation PDF in two locations.', tm: '15 min' },
+    { t: 'Draft a simple operating agreement', d: 'A single-member LLC operating agreement isn\'t required in most states, but it strengthens the liability shield. Free templates exist. Sign, date, and file with your other formation documents.', tm: '30 min' }
+  ]},
+  { group: 'Sunday Morning · Banking (Online)', items: [
+    { t: 'Open a business bank account online', d: 'Online-first business banks (Mercury, Bluevine, Relay, Novo) accept applications 24/7 and approve within a few business days. Have articles of organization, EIN confirmation, and personal ID ready. If you prefer a brick-and-mortar bank (Chase, BofA, your local credit union), shift this step to Monday morning with the same documents.', tm: '30 min' },
+    { t: 'Set up business credit / debit cards', d: 'Apply for a business credit card (Amex, Capital One Spark, Chase Ink) or use the debit card from your business account once it lands. Earmark it for business expenses only.', tm: '20 min' }
+  ]},
+  { group: 'Sunday Afternoon · Bookkeeping', items: [
+    { t: 'Sign up for bookkeeping software', d: 'Wave (free) or QuickBooks Self-Employed ($15/mo) or Xero ($15+/mo). Connect your business bank account so transactions sync automatically.', tm: '20 min' },
+    { t: 'Set up expense categories', d: 'Match categories to expected deductions: software, professional development, home office, travel, meals, equipment, contractor services. Use these consistently from day one.', tm: '30 min' },
+    { t: 'Update invoice templates and contracts', d: 'Your invoice template and any client contracts should now reflect the LLC name, EIN, and business bank account wire info. If you have existing clients, send a brief note: "Effective [date], invoices will be issued under [LLC name]."', tm: '20 min' }
+  ]},
+  { group: 'Next Week · Pro Services', items: [
+    { t: 'Schedule a CPA consultation', d: 'A 30-minute call. Three questions: what deductions am I missing, when do I start quarterly estimated tax payments, at what revenue does an S-Corp election make sense for me. Annual CPA cost typically runs $1,500 to $4,000 for a strategic seller with side income.', tm: '30 min' }
+  ]}
+];
+
+const STATE_KEY = 'pp-lp5-l8-checklist';
+let checkState = {};
+try { checkState = JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch(e) { checkState = {}; }
+
+function renderChecklist() {
+  const container = $('check-container');
+  container.innerHTML = '';
+  let total = 0, done = 0;
+  CHECKLIST.forEach((group, gi) => {
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'checklist-group';
+    groupDiv.innerHTML = `<div class="group-title">${group.group}</div>`;
+    group.items.forEach((item, ii) => {
+      total++;
+      const key = `${gi}-${ii}`;
+      const isDone = !!checkState[key];
+      if (isDone) done++;
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'checklist-item' + (isDone ? ' done' : '');
+      itemDiv.innerHTML = `
+        <div class="ci-box">${isDone ? '✓' : ''}</div>
+        <div>
+          <div class="ci-title">${item.t}</div>
+          <div class="ci-detail">${item.d}</div>
+        </div>
+        <div class="ci-time">${item.tm}</div>`;
+      itemDiv.addEventListener('click', () => {
+        checkState[key] = !checkState[key];
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(checkState)); } catch(e){}
+        renderChecklist();
+        sendHeight();
+      });
+      groupDiv.appendChild(itemDiv);
+    });
+    container.appendChild(groupDiv);
+  });
+  const pctDone = total > 0 ? Math.round((done / total) * 100) : 0;
+  $('prog-fill').style.width = pctDone + '%';
+  $('prog-pct').textContent = pctDone + '%';
+  $('prog-count').textContent = `${done} of ${total} steps done`;
+}
+renderChecklist();
+
+// ==================== 3. ENTITY COMPARISON ====================
+const ENTITIES = [
+  {
+    name: 'Sole Proprietorship', tag: 'Zero setup, zero protection.', badge: '',
+    rec: false,
+    rows: [
+      ['Liability', 'None. Personal assets fully exposed.'],
+      ['Tax', 'Schedule C on personal 1040. Subject to full self-employment tax.'],
+      ['Setup', 'No formal setup. Start earning, report on taxes.'],
+      ['Annual', '$0 maintenance.'],
+      ['Best for', 'Brief, low-risk activity with no plan to scale. Almost no strategic sellers should stop here.']
+    ]
+  },
+  {
+    name: 'Single-Member LLC', tag: 'The sweet spot for 90%+ of strategic sellers.', badge: 'RECOMMENDED',
+    rec: true,
+    rows: [
+      ['Liability', 'Personal assets shielded if formalities are maintained (separate accounts, proper records).'],
+      ['Tax', 'Default: disregarded entity, reported on Schedule C. Optional S-Corp election later via IRS Form 2553.'],
+      ['Setup', 'File articles of organization ($50–$500 state fee), get EIN, open business bank account. One weekend.'],
+      ['Annual', 'State annual/biennial fees ($0–$800 depending on state), registered agent ($0–$300), bookkeeping software ($0–$200).'],
+      ['Best for', 'Strategic sellers building coaching, consulting, content, or rental income outside their W-2.']
+    ]
+  },
+  {
+    name: 'LLC with S-Corp Election', tag: 'The upgrade when revenue clears the threshold.', badge: 'LATER',
+    rec: false,
+    rows: [
+      ['Liability', 'Same shield as Single-Member LLC.'],
+      ['Tax', 'Pay yourself a reasonable salary (W-2). Take remaining profit as distributions, saving 15.3% self-employment tax on the distribution portion.'],
+      ['Setup', 'File IRS Form 2553 in addition to LLC formation. Set up payroll (Gusto, OnPay, etc.).'],
+      ['Annual', 'Adds $500–$1,500 in payroll administration and a separate 1120-S tax return. CPA strongly recommended.'],
+      ['Best for', 'Net self-employment income above ~$40K–$50K where the SE tax savings outweigh the added admin.']
+    ]
+  },
+  {
+    name: 'Multi-Member LLC', tag: 'Only when you have a real partner.', badge: '',
+    rec: false,
+    rows: [
+      ['Liability', 'Personal assets shielded for each member.'],
+      ['Tax', 'Default: partnership taxation. Files Form 1065 + K-1s to each member.'],
+      ['Setup', 'Articles of organization + operating agreement defining ownership, distribution, and governance.'],
+      ['Annual', 'Same as single-member plus partnership tax return preparation ($1,000–$3,000 in CPA fees).'],
+      ['Best for', 'Two or more owners actively building the business together. Don\'t go this route alone or with a passive partner unless you understand partnership tax.']
+    ]
+  }
+];
+
+function renderEntities() {
+  const grid = $('entity-grid');
+  grid.innerHTML = '';
+  ENTITIES.forEach(e => {
+    const card = document.createElement('div');
+    card.className = 'entity-card' + (e.rec ? ' recommended' : '');
+    let html = e.badge ? `<div class="ec-badge">${e.badge}</div>` : '';
+    html += `<div class="ec-name">${e.name}</div>`;
+    html += `<div class="ec-tagline">${e.tag}</div>`;
+    e.rows.forEach(([k, v]) => {
+      html += `<div class="ec-row"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+    });
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+}
+renderEntities();
+
+// ==================== 4. STATE FILING GUIDE ====================
+const STATES = [
+  { name: 'Alabama', fee: 200, annual: 100, annualLabel: 'Annual $100 min', note: 'Business privilege tax based on net worth. Annual report due April 15.' },
+  { name: 'Alaska', fee: 250, annual: 100, annualLabel: 'Biennial $100', note: 'No state income tax. Biennial report due Jan 2 of even years.' },
+  { name: 'Arizona', fee: 50, annual: 0, annualLabel: 'No annual report', note: 'Low filing fee, no annual report required. Newspaper publication requirement in some counties.' },
+  { name: 'Arkansas', fee: 45, annual: 150, annualLabel: 'Annual franchise tax $150 min', note: 'Annual franchise tax due May 1.' },
+  { name: 'California', fee: 70, annual: 800, annualLabel: 'Annual $800 minimum franchise tax', note: '$800/yr minimum franchise tax even with $0 revenue. Plus annual Statement of Information ($20). Highest annual cost in the U.S.', highlight: true },
+  { name: 'Colorado', fee: 50, annual: 10, annualLabel: 'Annual $10 periodic report', note: 'Very low maintenance cost. Strong choice if you live here.', highlight: true },
+  { name: 'Connecticut', fee: 120, annual: 80, annualLabel: 'Annual $80', note: 'Annual report due by anniversary date.' },
+  { name: 'Delaware', fee: 90, annual: 300, annualLabel: 'Annual franchise tax $300', note: 'Famous for corporate-friendly law. Not actually useful for most single-member LLCs operating outside Delaware (you\'ll need to register as a foreign LLC in your home state).' },
+  { name: 'Florida', fee: 125, annual: 138.75, annualLabel: 'Annual $138.75', note: 'No state income tax. Annual report due by May 1, late fee is steep ($400).', highlight: true },
+  { name: 'Georgia', fee: 100, annual: 50, annualLabel: 'Annual $50', note: 'Modest annual fee. Annual registration due April 1.', highlight: true },
+  { name: 'Hawaii', fee: 50, annual: 15, annualLabel: 'Annual $15', note: 'Low fees but state general excise tax can apply to most service revenue.' },
+  { name: 'Idaho', fee: 100, annual: 0, annualLabel: 'No fee for annual report', note: 'Annual report required (no fee).' },
+  { name: 'Illinois', fee: 150, annual: 75, annualLabel: 'Annual $75', note: 'Annual report due by anniversary month.', highlight: true },
+  { name: 'Indiana', fee: 95, annual: 32, annualLabel: 'Biennial $32', note: 'Biennial business entity report.' },
+  { name: 'Iowa', fee: 50, annual: 30, annualLabel: 'Biennial $30', note: 'Biennial report due April 1 in odd years.' },
+  { name: 'Kansas', fee: 160, annual: 50, annualLabel: 'Annual $50', note: 'Annual report due April 15.' },
+  { name: 'Kentucky', fee: 40, annual: 15, annualLabel: 'Annual $15', note: 'Lowest combined filing + annual cost in the U.S.' },
+  { name: 'Louisiana', fee: 100, annual: 35, annualLabel: 'Annual $35', note: 'Annual report due by anniversary.' },
+  { name: 'Maine', fee: 175, annual: 85, annualLabel: 'Annual $85', note: 'Annual report due June 1.' },
+  { name: 'Maryland', fee: 100, annual: 300, annualLabel: 'Annual $300 personal property return', note: 'Annual personal property return required even with no taxable property.' },
+  { name: 'Massachusetts', fee: 500, annual: 500, annualLabel: 'Annual $500', note: 'Highest filing fee in the U.S. Plus $500 annual report. Significant cost commitment.', highlight: true },
+  { name: 'Michigan', fee: 50, annual: 25, annualLabel: 'Annual $25', note: 'Annual statement due Feb 15.' },
+  { name: 'Minnesota', fee: 155, annual: 0, annualLabel: 'No fee for annual renewal', note: 'Annual renewal required (no fee).' },
+  { name: 'Mississippi', fee: 50, annual: 0, annualLabel: 'No fee for annual report', note: 'Online annual report required (no fee).' },
+  { name: 'Missouri', fee: 50, annual: 0, annualLabel: 'No annual report', note: 'No annual report required for most LLCs.' },
+  { name: 'Montana', fee: 35, annual: 20, annualLabel: 'Annual $20', note: 'Low cost. No state sales tax.' },
+  { name: 'Nebraska', fee: 105, annual: 13, annualLabel: 'Biennial $13', note: 'Biennial report due April 1 of odd years.' },
+  { name: 'Nevada', fee: 425, annual: 350, annualLabel: 'Annual list ($150) + business license ($200)', note: 'Expensive annual cost. No state income tax, but the maintenance fees often outweigh the tax savings.' },
+  { name: 'New Hampshire', fee: 100, annual: 100, annualLabel: 'Annual $100', note: 'Annual report due April 1.' },
+  { name: 'New Jersey', fee: 125, annual: 75, annualLabel: 'Annual $75', note: 'Annual report due by anniversary month.' },
+  { name: 'New Mexico', fee: 50, annual: 0, annualLabel: 'No annual report', note: 'No annual report required for LLCs.' },
+  { name: 'New York', fee: 200, annual: 9, annualLabel: 'Biennial $9 + publication ~$1,000', note: 'Publication requirement: must publish LLC formation in two newspapers (often $500–$2,000+ depending on county, NYC is highest).', highlight: true },
+  { name: 'North Carolina', fee: 125, annual: 200, annualLabel: 'Annual $200', note: 'Annual report due April 15.', highlight: true },
+  { name: 'North Dakota', fee: 135, annual: 50, annualLabel: 'Annual $50', note: 'Annual report due Nov 15.' },
+  { name: 'Ohio', fee: 99, annual: 0, annualLabel: 'No annual report', note: 'No annual report required.' },
+  { name: 'Oklahoma', fee: 100, annual: 25, annualLabel: 'Annual $25', note: 'Annual certificate due by anniversary month.' },
+  { name: 'Oregon', fee: 100, annual: 100, annualLabel: 'Annual $100', note: 'Annual report due by anniversary date.' },
+  { name: 'Pennsylvania', fee: 125, annual: 7, annualLabel: 'Decennial filing $7 (every 10 years)', note: 'No annual report. Decennial report every 10 years.' },
+  { name: 'Rhode Island', fee: 150, annual: 50, annualLabel: 'Annual $50', note: 'Annual report due Feb 1 to May 1.' },
+  { name: 'South Carolina', fee: 110, annual: 0, annualLabel: 'No annual report', note: 'No annual report for LLCs taxed as disregarded entities.' },
+  { name: 'South Dakota', fee: 150, annual: 50, annualLabel: 'Annual $50', note: 'No state income tax. Annual report due by anniversary month.' },
+  { name: 'Tennessee', fee: 300, annual: 300, annualLabel: 'Annual $300 min', note: 'Annual report fee based on member count ($300 min). State has franchise/excise tax.' },
+  { name: 'Texas', fee: 300, annual: 0, annualLabel: 'No annual report fee', note: 'No state income tax. Annual public information report required (no fee). Franchise tax kicks in only above ~$2.47M revenue threshold.', highlight: true },
+  { name: 'Utah', fee: 70, annual: 18, annualLabel: 'Annual $18', note: 'Very low annual cost. Annual renewal due by anniversary.' },
+  { name: 'Vermont', fee: 125, annual: 35, annualLabel: 'Annual $35', note: 'Annual report due within 3 months of fiscal year end.' },
+  { name: 'Virginia', fee: 100, annual: 50, annualLabel: 'Annual $50', note: 'Annual registration fee due by anniversary month.' },
+  { name: 'Washington', fee: 200, annual: 60, annualLabel: 'Annual $60', note: 'No state income tax. Annual report due by anniversary month. Business & occupation tax applies to gross receipts.', highlight: true },
+  { name: 'West Virginia', fee: 100, annual: 25, annualLabel: 'Annual $25', note: 'Annual report due by July 1.' },
+  { name: 'Wisconsin', fee: 130, annual: 25, annualLabel: 'Annual $25', note: 'Annual report due by anniversary quarter.' },
+  { name: 'Wyoming', fee: 100, annual: 60, annualLabel: 'Annual $60 minimum', note: 'No state income tax. Famous for asset-protection laws. Not actually useful for most single-member LLCs operating outside Wyoming (you\'ll need to register as a foreign LLC in your home state).' }
+];
+
+function renderStateSelect() {
+  const sel = $('state-select');
+  sel.innerHTML = '<option value="">— Pick your state —</option>';
+  STATES.forEach((s, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = s.name;
+    if (s.highlight) opt.textContent += ' ★';
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', () => {
+    const idx = sel.value;
+    if (idx === '') { $('state-detail').innerHTML = ''; return; }
+    const s = STATES[idx];
+    const total = s.fee + s.annual;
+    $('state-detail').innerHTML = `
+      <div class="metrics">
+        <div class="metric hero-metric">
+          <div class="label">${s.name} filing fee</div>
+          <div class="value">$${s.fee}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Annual / Biennial</div>
+          <div class="value">$${s.annual}</div>
+        </div>
+        <div class="metric">
+          <div class="label">First-year total</div>
+          <div class="value">$${total}</div>
+        </div>
+      </div>
+      <div class="callout"><strong>${s.name} notes:</strong> ${s.note}</div>
+    `;
+    sendHeight();
+  });
+}
+renderStateSelect();
+
+function renderStateTable() {
+  const body = $('state-tbody');
+  body.innerHTML = '';
+  STATES.forEach(s => {
+    const tr = document.createElement('tr');
+    const pillClass = s.highlight ? 'gold' : (s.fee + s.annual < 100 ? 'green' : s.fee + s.annual > 500 ? 'orange' : 'blue');
+    const pillText = s.highlight ? 'Tech-seller state' : (s.fee + s.annual < 100 ? 'Low cost' : s.fee + s.annual > 500 ? 'High cost' : 'Mid');
+    tr.innerHTML = `
+      <td><strong>${s.name}</strong></td>
+      <td>$${s.fee}</td>
+      <td>${s.annualLabel}</td>
+      <td>${s.note.length > 70 ? s.note.substring(0, 70) + '…' : s.note} <span class="signal-pill ${pillClass}" style="margin-left:6px;">${pillText}</span></td>
+    `;
+    body.appendChild(tr);
+  });
+}
+renderStateTable();
+
+// ==================== 5. TAX SAVINGS ESTIMATOR ====================
+// Illustrative 2026-style federal brackets for MFJ, Single, HOH
+const BRACKETS = {
+  single: [[11600, 0.10], [47150, 0.12], [100525, 0.22], [191950, 0.24], [243725, 0.32], [609350, 0.35], [Infinity, 0.37]],
+  mfj: [[23200, 0.10], [94300, 0.12], [201050, 0.22], [383900, 0.24], [487450, 0.32], [731200, 0.35], [Infinity, 0.37]],
+  hoh: [[16550, 0.10], [63100, 0.12], [100500, 0.22], [191950, 0.24], [243700, 0.32], [609350, 0.35], [Infinity, 0.37]]
+};
+const STD_DED = { single: 14600, mfj: 29200, hoh: 21900 };
+
+function fedTax(income, status) {
+  let tax = 0, prev = 0;
+  for (const [cap, rate] of BRACKETS[status]) {
+    const slice = Math.min(income, cap) - prev;
+    if (slice > 0) tax += slice * rate;
+    if (income <= cap) break;
+    prev = cap;
+  }
+  return tax;
+}
+
+function seTax(seIncome) {
+  // 92.35% of SE income taxed at 15.3% up to SS wage base, then 2.9% above. Simplified.
+  const base = seIncome * 0.9235;
+  const ssWage = 168600; // 2024-ish, illustrative
+  const ssPortion = Math.min(base, ssWage) * 0.124;
+  const mcPortion = base * 0.029;
+  return ssPortion + mcPortion;
+}
+
+let taxChart = null;
+function calcTax() {
+  const w2 = +$('tax-w2').value;
+  const side = +$('tax-side').value;
+  const ded = +$('tax-ded').value;
+  const status = $('tax-status').value;
+  const salary = +$('tax-salary').value;
+
+  $('tax-w2-v').textContent = fmt(w2);
+  $('tax-side-v').textContent = fmt(side);
+  $('tax-ded-v').textContent = fmt(ded);
+  $('tax-salary-v').textContent = fmt(salary);
+
+  // Scenario 1: No LLC. Side income on Schedule C with no entity-level deductions tracked.
+  // (Many self-employed deductions are still available on Schedule C, but we model the typical "informal" case where the seller has not actively structured deductions.)
+  const a_taxable = Math.max(0, w2 + side - STD_DED[status]);
+  const a_fed = fedTax(a_taxable, status);
+  const a_se = seTax(side);
+  const a_total = a_fed + a_se;
+
+  // Scenario 2: Single-Member LLC. Side income reduced by deductions. Full SE tax.
+  const b_netSide = Math.max(0, side - ded);
+  // QBI deduction (simplified): 20% of qualified business income subject to a personal income limit; we apply if combined income is under the phase-out
+  const phaseLimit = status === 'mfj' ? 383900 : 191950;
+  const qbiEligible = (w2 + b_netSide) <= phaseLimit ? b_netSide * 0.2 : Math.max(0, b_netSide * 0.2 * (1 - ((w2 + b_netSide - phaseLimit) / 100000)));
+  const b_taxable = Math.max(0, w2 + b_netSide - STD_DED[status] - Math.min(qbiEligible, b_netSide * 0.2));
+  const b_fed = fedTax(b_taxable, status);
+  const b_se = seTax(b_netSide);
+  const b_total = b_fed + b_se;
+
+  // Scenario 3: LLC + S-Corp election. Pay reasonable salary (subject to SE-equivalent payroll tax), rest as distribution (no SE tax).
+  // Payroll tax on salary
+  const c_salary = Math.min(salary, b_netSide);
+  const c_dist = Math.max(0, b_netSide - c_salary);
+  const c_payroll = c_salary * 0.153 * 0.9235; // approximate combined employer+employee FICA
+  // QBI on distribution portion (simplified)
+  const c_qbiEligible = (w2 + c_salary + c_dist) <= phaseLimit ? c_dist * 0.2 : 0;
+  const c_taxable = Math.max(0, w2 + c_salary + c_dist - STD_DED[status] - c_qbiEligible);
+  const c_fed = fedTax(c_taxable, status);
+  const c_total = c_fed + c_payroll;
+
+  $('tax-base').textContent = fmt(a_total);
+  $('tax-llc').textContent = fmt(b_total);
+  $('tax-scorp').textContent = fmt(c_total);
+
+  const llcSavings = a_total - b_total;
+  const scorpSavings = a_total - c_total;
+  $('tax-callout').className = 'callout';
+  $('tax-callout').innerHTML = `
+    <strong>Illustrative savings vs. no LLC:</strong><br>
+    • Single-Member LLC saves about <strong>${fmt(llcSavings)}</strong> annually (mostly through deductions and QBI)<br>
+    • LLC with S-Corp election saves about <strong>${fmt(scorpSavings)}</strong> annually (deductions + QBI + SE tax savings on the distribution portion)<br><br>
+    The S-Corp savings only materialize once net self-employment income clears roughly $40K to $50K, because the payroll administration overhead eats into the savings at lower revenue levels. A CPA can model your specific numbers and confirm the threshold.`;
+
+  if (taxChart) taxChart.destroy();
+  taxChart = new Chart($('tax-chart'), {
+    type: 'bar',
+    data: {
+      labels: ['No LLC', 'Single-Member LLC', 'LLC + S-Corp'],
+      datasets: [{
+        label: 'Total federal tax burden',
+        data: [a_total, b_total, c_total],
+        backgroundColor: ['rgba(239,68,68,0.7)', 'rgba(255,216,29,0.7)', 'rgba(34,197,94,0.7)'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: ctx => fmt(ctx.raw) } } },
+      scales: {
+        y: { ticks: { callback: v => fmtK(v) }, grid: { color: '#1E2A3C' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+  sendHeight();
+}
+['tax-w2','tax-side','tax-ded','tax-salary'].forEach(id => {
+  $(id).addEventListener('input', calcTax);
+});
+$('tax-status').addEventListener('change', calcTax);
+calcTax();
+
+// ==================== 6. DEDUCTION FINDER ====================
+const DEDUCTIONS = [
+  { n: 'Home office (simplified method)', v: 1500, note: '$5/sq ft up to 300 sq ft. Or use actual expenses (% of utilities, rent, insurance).' },
+  { n: 'Business internet + phone (% used for business)', v: 1200, note: 'Typically 30%–70% business use depending on your work pattern.' },
+  { n: 'Equipment (laptop, monitor, peripherals)', v: 2500, note: 'Section 179 allows immediate expensing for most equipment under the cap.' },
+  { n: 'Software subscriptions (CRM, design, AI tools, writing)', v: 3000, note: 'LinkedIn Premium, Notion, ChatGPT, Claude, Adobe, design tools — all deductible when used for business.' },
+  { n: 'Professional development (books, courses, conferences)', v: 4000, note: 'Books, online courses, masterminds, conferences — directly related to your business activity.' },
+  { n: 'Coaching and masterminds for yourself', v: 6000, note: 'Business coaching or mastermind fees focused on growing the entity.' },
+  { n: 'Business travel (flights, lodging, transport)', v: 4000, note: 'For business-purpose travel only. Mixed personal/business trips require careful documentation.' },
+  { n: 'Business meals (50% deductible)', v: 1200, note: 'Meals with clients, prospects, or business-purpose travel. Keep receipts and note attendees.' },
+  { n: 'Self-employed health insurance premiums', v: 9000, note: 'Deduct premiums for yourself, spouse, and dependents — provided not eligible for an employer plan.' },
+  { n: 'Retirement contribution (Solo 401k employee portion)', v: 23000, note: 'Solo 401k employee contribution up to limits, plus an employer match component on top.' },
+  { n: 'SEP-IRA contribution', v: 7500, note: 'Alternative to Solo 401k. Easier to set up. Capped at 25% of net SE income.' },
+  { n: 'Vehicle business use (standard mileage method)', v: 2500, note: '67 cents per business mile in 2024. Requires a contemporaneous mileage log.' },
+  { n: 'Professional services (CPA, attorney, bookkeeper)', v: 3500, note: 'Fully deductible business expense.' },
+  { n: 'Bank fees, payment processing, business interest', v: 800, note: 'Business bank fees, Stripe/PayPal processing, business credit card interest (if used 100% for business).' }
+];
+
+const dedState = DEDUCTIONS.map(() => false);
+function renderDeductions() {
+  const c = $('ded-container');
+  c.innerHTML = '';
+  DEDUCTIONS.forEach((d, i) => {
+    const div = document.createElement('div');
+    div.className = 'deduction-row' + (dedState[i] ? ' on' : '');
+    div.innerHTML = `
+      <div class="dr-box">${dedState[i] ? '✓' : ''}</div>
+      <div>
+        <div class="dr-name">${d.n}</div>
+        <div class="dr-note">${d.note}</div>
+      </div>
+      <div class="dr-amount">$${d.v.toLocaleString()}</div>`;
+    div.addEventListener('click', () => {
+      dedState[i] = !dedState[i];
+      renderDeductions();
+      updateDedTotal();
+      sendHeight();
+    });
+    c.appendChild(div);
+  });
+}
+function updateDedTotal() {
+  const total = DEDUCTIONS.reduce((s, d, i) => s + (dedState[i] ? d.v : 0), 0);
+  const savings = total * 0.35; // illustrative 35% combined federal+state marginal
+  $('ded-total').textContent = fmt(total);
+  $('ded-savings').textContent = fmt(savings);
+}
+renderDeductions();
+updateDedTotal();
+
+// ==================== 7. FIRST 90 DAYS ROADMAP ====================
+const ROADMAP = [
+  { week: 'Week 1', title: 'Entity formed, EIN obtained, bank account open', detail: 'The weekend setup gets you to a working entity. By Friday of the first week, you should have articles of organization approved (or in progress), EIN in hand, business bank account funded with a small starter deposit, and bookkeeping software connected. The infrastructure is now live.' },
+  { week: 'Weeks 2-4', title: 'First invoice through the LLC, expense tracking begins', detail: 'Send your first business invoice under the LLC name. Update any active client engagements to reflect the new entity. Start running all business expenses through the business card or bank account. Categorize transactions weekly so they\'re ready for the CPA conversation. If you have existing clients, send a brief note explaining the entity change and update payment info.' },
+  { week: 'Month 2', title: 'CPA meeting, deduction strategy, quarterly tax planning', detail: 'Schedule the 30-minute CPA consultation. Bring trailing 30-60 day P&L from your bookkeeping software, your W-2 income projection, and a list of business decisions you\'re considering. The CPA will help you finalize the deduction strategy, decide whether you need to start quarterly estimated tax payments (typically yes if you expect $1,000+ in tax owed at year end), and plan the year-end close.' },
+  { week: 'Month 3', title: 'First quarterly review with financial advisor + CPA', detail: 'If you work with a financial advisor, schedule the first joint review with your CPA. Topics: commission projections for the next quarter, whether to route any of that compensation through tax-advantaged accounts (401k, HSA, etc.), how much of side income is coming through the LLC vs. personal, and whether the S-Corp election should be on the table for next tax year.' },
+  { week: 'Ongoing', title: 'Quarterly cadence locked in', detail: 'Once the first quarter is done, the system runs on a quarterly cadence: review the LLC P&L, run estimated tax calculations, adjust deduction strategy, and meet with advisors. This rhythm compounds. By year end, the LLC will have functioned as a real business rather than a paperwork exercise.' }
+];
+
+function renderRoadmap() {
+  const c = $('road-container');
+  c.innerHTML = '';
+  ROADMAP.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'road-step';
+    div.innerHTML = `
+      <div class="rs-num">${i+1}</div>
+      <div class="rs-week">${r.week}</div>
+      <div class="rs-title">${r.title}</div>
+      <div class="rs-detail">${r.detail}</div>`;
+    div.addEventListener('click', () => {
+      div.classList.toggle('open');
+      sendHeight();
+    });
+    c.appendChild(div);
+  });
+}
+renderRoadmap();
+
+// ==================== 8. ASK THE AI TWIN ====================
+const AVATAR_B64 = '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';
+document.getElementById('twin-avatar-img').src = 'data:image/jpeg;base64,' + AVATAR_B64;
+
+const lessonFAQ = [
+  {
+    keys: ['still employed', 'while employed', 'already have a job', 'while working', 'employer find out', 'employer know'],
+    answer: `Yes, you can set up an LLC while still employed full-time. For almost every strategic tech seller I work with, this is exactly the right time to do it.\n\n**Three facts that should calm the nerves:**\n\n1. **Your employer almost certainly does not need to know.** Check your employment agreement for non-compete, moonlighting, or outside-business clauses. The standard tech sales contract restricts you from working for a competitor and from soliciting your employer's customers for a competing offering. Running a coaching practice for individual sellers in a different industry, building a newsletter, or selling a digital product on a marketplace generally does not violate these terms.\n\n2. **An LLC does not trigger an alert at your employer.** You file articles of organization with your state, get an EIN from the IRS, and open a bank account. None of this notifies your employer. Your name appears on a state business registry, which is searchable but not actively monitored by HR teams.\n\n3. **The entity does not commit you to anything.** You can form it this weekend, run $0 through it for six months, and let it sit as ready infrastructure until your first paying client appears. The whole point is to have the structure ready when the income arrives.\n\nIf you're uncertain about your specific employment agreement, a 30-minute consultation with an employment attorney costs $200 to $400 and resolves the question in writing.`
+  },
+  {
+    keys: ['which state', 'what state', 'wyoming', 'delaware', 'home state', 'where to form', 'where to file'],
+    answer: `For almost every single-member LLC operated by a strategic tech seller, the answer is your home state. Specifically, the state where you live and work.\n\n**The Wyoming/Delaware myth:**\n\nYou've probably heard that you should form in Wyoming for asset protection or Delaware for corporate-friendly law. For 90%+ of single-member LLCs, this advice is wrong because of a rule called "doing business" registration. If you live and work in California but form your LLC in Wyoming, California will still require you to register as a foreign LLC, file annual reports, and pay California's $800 minimum franchise tax. You end up paying both Wyoming and California, doubling your fees, for no benefit.\n\n**The exceptions are narrow:**\n- You're raising venture capital (Delaware is the standard for incorporated startups, not single-member LLCs)\n- You have multiple owners spread across states and need a neutral jurisdiction\n- You have specific asset-protection needs and an attorney has advised the structure\n- You actually live or do business in Wyoming/Delaware\n\n**The default move:** Form in your home state. Check the State Filing Guide tab for filing fees, annual requirements, and notes specific to your state. The State Filing Guide highlights the ten states where strategic tech sellers cluster (CA, TX, NY, WA, MA, CO, FL, GA, NC, IL) with state-specific context.`
+  },
+  {
+    keys: ['s-corp', 's corp', 's-corporation', 's corporation', 'election', 'when elect', 'self-employment tax', 'self employment tax'],
+    answer: `An S-Corp election is the upgrade that comes after your single-member LLC has been running for a while. The election itself is a tax classification (filed via IRS Form 2553), not a separate entity type. Your LLC remains an LLC at the state level — it just gets taxed differently at the federal level.\n\n**How the savings work:**\n\nWithout an S-Corp election, all of your LLC's net income is subject to 15.3% self-employment tax (Social Security + Medicare) up to the wage base.\n\nWith an S-Corp election, you pay yourself a "reasonable salary" via W-2 (subject to payroll taxes, which are economically equivalent to SE tax), and take the rest of the profit as a distribution. The distribution portion is not subject to self-employment tax.\n\n**The threshold:**\n\nThe rough rule of thumb: once your net self-employment income clears $40K to $50K, the SE tax savings start to outweigh the added administrative cost (payroll setup, separate tax return, increased CPA fees of $500–$1,500/year).\n\n**Numbers at common levels:**\n- At $80K net SE income: SE tax savings of roughly $3K–$6K/year after costs\n- At $150K: roughly $10K–$14K/year\n- At $250K: roughly $18K–$22K/year\n\n**Don't elect on day one.** Most strategic sellers should run as a default single-member LLC for the first year or two while building revenue, then file Form 2553 once the income level justifies it. The election can be filed within 75 days of the start of the tax year (or within 2.5 months of formation) for it to take effect that year.\n\nUse the Tax Savings Estimator tab to see the order-of-magnitude difference for your specific income level. Then take those numbers to a CPA to confirm.`
+  },
+  {
+    keys: ['deduct', 'deduction', 'write off', 'what can i write off', 'business expenses', 'business expense'],
+    answer: `The deduction landscape is one of the biggest financial benefits of running income through an LLC instead of as personal income. Here are the categories that matter most for a strategic seller with side income:\n\n**Top deductions to know:**\n\n1. **Home office** — Simplified method: $5/sq ft up to 300 sq ft ($1,500/yr). Or use actual expenses (% of utilities, rent/mortgage interest, insurance based on the percent of your home used exclusively for business).\n\n2. **Business internet + phone** — Typically 30%–70% business use depending on your work pattern.\n\n3. **Software subscriptions** — LinkedIn Premium, Notion, ChatGPT/Claude, Adobe, CRM, design tools, writing tools. All deductible when used for business.\n\n4. **Professional development** — Books, courses, masterminds, conferences. Direct relationship to your business activity is the test.\n\n5. **Equipment** — Laptops, monitors, peripherals. Section 179 allows immediate expensing for most equipment under the cap.\n\n6. **Self-employed health insurance** — Premiums for yourself, spouse, and dependents, provided you're not eligible for an employer plan that covers you.\n\n7. **Retirement contributions** — Solo 401k allows up to $69K in 2024 (employee + employer combined, subject to your income). SEP-IRA is simpler but capped at 25% of net SE income.\n\n8. **Business travel and meals** — Travel for legitimate business purposes (conferences, client meetings). Meals are 50% deductible when there's a business purpose.\n\n9. **Vehicle business use** — Standard mileage method (67¢/mile in 2024) requires a contemporaneous mileage log.\n\n10. **Professional services** — CPA, attorney, bookkeeper fees.\n\nUse the Deduction Finder tab to walk through the list and build your running total. The Deduction Finder estimates the typical annual value of each category and shows your estimated tax savings at a 35% combined marginal rate.\n\n**Documentation matters.** A deduction is only as strong as the records behind it. Keep receipts, log mileage, save digital records in a folder named for the tax year, and run categories through your bookkeeping software as transactions hit the account.`
+  },
+  {
+    keys: ['business bank', 'bank account', 'separate account', 'commingle', 'why separate', 'do i need a business account'],
+    answer: `Yes, and this isn't optional if you want the liability protection you just paid to create. The business bank account is the single most important operational step after formation.\n\n**Why it matters legally:**\n\nThe liability shield of an LLC depends on respecting "corporate formalities" — treating the LLC as a distinct legal entity from yourself. Commingling personal and business funds (paying for groceries from the business account, depositing business revenue into your personal account) is the single fastest way to lose the protection.\n\nThis is called "piercing the corporate veil" in legal terms. If a plaintiff can show that you treated the LLC as your personal checkbook, a court can disregard the entity and reach your personal assets. The business bank account is the line that keeps the entity legally distinct.\n\n**Why it matters operationally:**\n\n- All business revenue flows in via one account, making bookkeeping straightforward\n- All business expenses flow out via the same account, making deductions trivial to identify\n- Your CPA can pull a year-end P&L in minutes instead of hours of forensic reconstruction\n- Tax audit defense is dramatically easier with clean separation\n\n**Where to open the account:**\n\nTraditional banks (Chase, Bank of America, Wells Fargo): convenient if you already have personal accounts there. Usually requires an in-person visit with articles of organization, EIN confirmation, and ID.\n\nOnline-first business banks (Mercury, Bluevine, Relay, Novo): fully online onboarding, often with better digital tooling, accounting integrations, and no monthly fees. Faster setup for tech-comfortable users.\n\nPick one. Open the account. Use it. From this day forward, every dollar of business revenue goes in, every business expense goes out. Personal Venmo for business income ends today.`
+  },
+  {
+    keys: ['pay yourself', 'paying yourself', 'owner draw', 'distribution', 'salary from llc', 'take money out'],
+    answer: `How you pay yourself depends on whether you've elected S-Corp tax treatment.\n\n**As a single-member LLC (default disregarded entity):**\n\nYou take "owner's draws." Move money from the business account to your personal account whenever you want. There is no payroll, no W-2, no withholding. The IRS doesn't care about the timing — at year end, the LLC's net profit flows through to your personal tax return via Schedule C, regardless of how much you actually moved out during the year.\n\nYou still pay full self-employment tax (15.3% up to the wage base, then 2.9% above) on the full net profit. You're responsible for quarterly estimated tax payments (Form 1040-ES) to cover both income tax and SE tax. Typical schedule: April 15, June 15, September 15, January 15.\n\n**As an LLC with S-Corp election:**\n\nNow it gets more involved. You must pay yourself a "reasonable salary" via W-2 payroll, with payroll tax withholding (Social Security, Medicare, federal/state income tax). The rest of the profit you take as a distribution, which is not subject to self-employment or payroll tax.\n\nThe "reasonable salary" requirement is enforced by the IRS. Reasonable means something like what you'd pay an outside employee to do the same work in your market. Underpaying yourself a $20K salary while taking $200K in distributions is a flagged audit pattern. The defensible move is to pay yourself somewhere in the 30%–60% range of net profit as salary, depending on your industry and role.\n\nYou'll need payroll software (Gusto, OnPay, ADP, QuickBooks Payroll) to run the W-2 each pay period. This adds $40–$100/month in administrative cost.\n\n**Practical sequence for a strategic seller:**\n\n- Year 1 as a single-member LLC: take owner's draws as needed, pay quarterly estimated taxes\n- Year 2 (if income justifies): file Form 2553 to elect S-Corp treatment, set up payroll, start paying yourself a salary + distributions\n\nUse the Tax Savings Estimator and First 90 Days Roadmap tabs to walk through this sequence with your specific numbers.`
+  }
+];
+
+function findAnswer(q){
+  const lower = q.toLowerCase();
+  for (const item of lessonFAQ){
+    if (item.keys.some(k => lower.includes(k))) return item.answer;
+  }
+  return null;
+}
+
+function escapeHTML(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderMarkdownLite(s){
+  s = escapeHTML(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return s.replace(/\n/g, '<br>');
+}
+
+function addMessage(role, text){
+  const wrap = $('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  if (role === 'twin'){
+    d.innerHTML = `<div class="msg-meta">AI TWIN</div>${renderMarkdownLite(text)}`;
+  } else {
+    d.textContent = text;
+  }
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function addClaudeHandoff(question){
+  const wrap = $('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg twin';
+  const claudeURL = 'https://claude.ai/new?q=' + encodeURIComponent(
+    "I'm working through a lesson from The Purposeful Performer called 'Set Up Your LLC This Weekend (Here's Exactly How and Why).' " +
+    "It covers forming a single-member LLC while employed, picking a state, choosing an entity structure, the S-Corp election timing, common deductions for service-based businesses, and the weekend setup workflow for a strategic tech seller building income outside their W-2. " +
+    "My question: " + question
+  );
+  d.innerHTML = `<div class="msg-meta">AI TWIN</div>
+    That question goes a little beyond what this Twin is scoped to answer (Lesson 8 only).
+    <br><br>
+    Want a deeper answer? I'll hand you off to Claude with the lesson context pre-loaded.
+    <br><br>
+    <a href="${claudeURL}" target="_blank" rel="noopener" style="display:inline-block;background:var(--gold);color:var(--dark);padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Ask Claude →</a>
+    <span style="font-size:12px;color:var(--muted);margin-left:8px;">(free, sign-in required)</span>`;
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function submitChat(q){
+  if (!q || !q.trim()) return;
+  addMessage('user', q.trim());
+  $('chat-input').value = '';
+  setTimeout(() => {
+    const ans = findAnswer(q);
+    if (ans) addMessage('twin', ans);
+    else addClaudeHandoff(q);
+  }, 400);
+}
+
+$('chat-send').addEventListener('click', () => { submitChat($('chat-input').value); });
+$('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitChat(e.target.value); });
+document.querySelectorAll('#suggested button').forEach(b => {
+  b.addEventListener('click', () => submitChat(b.textContent));
+});
+
+// ==================== POST-MESSAGE HEIGHT ====================
+window.addEventListener('load', sendHeight);
+window.addEventListener('resize', sendHeight);
+new MutationObserver(sendHeight).observe(document.body, { childList: true, subtree: true, attributes: true });
+
+</script>
+</body>
+</html>
